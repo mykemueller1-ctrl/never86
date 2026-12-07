@@ -51,7 +51,7 @@ export default function SupportPage() {
           <div className="human-receipt-card mt-4 p-6">
             <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#005de8]">AI connector boundaries</p>
             <p className="mt-4 text-sm leading-relaxed text-[#5b554d]">
-              The public MCP at <code>https://www.never86.ai/api/mcp</code> is read-only and only analyzes information a user deliberately supplies to the AI client. The authenticated Never86&apos;d Operator app is a separate tenant-private product. Support will never ask you to paste private restaurant credentials into the public connector.
+              The public MCP at <code>https://www.never86.ai/api/mcp</code> analyzes information a user deliberately supplies to the AI client without changing restaurant records. Limited usage metadata is recorded by default; set <code>usage_tracking: false</code> on a call to skip capture. The authenticated Never86&apos;d Operator app is a separate tenant-private product. Support will never ask you to paste private restaurant credentials into the public connector.
             </p>
           </div>
         </div>

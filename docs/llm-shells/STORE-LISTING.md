@@ -20,7 +20,8 @@ Filing packet: `chatgpt-app-submission.json` + `/store-listing`. Tools include k
 
 - Name: Never86'd Operator Intelligence
 - MCP: https://www.never86.ai/api/mcp
-- Auth: none (public read-only)
+- Auth: none (public analysis; no restaurant writes)
+- Usage: limited metadata is recorded by default; `usage_tracking: false` skips capture for a call.
 - Website: https://www.never86.ai
 - Privacy: https://www.never86.ai/privacy
 - Terms: https://www.never86.ai/terms

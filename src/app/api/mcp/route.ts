@@ -62,11 +62,13 @@ import {
   MCP_PUBLIC_TRANSPORT,
 } from '@/lib/mcpPublicContract';
 import { runVendorDrift } from '@/lib/vendorDriftCsv';
+import { captureMcpUsage } from '@/lib/mcpUsageCapture';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// Public, read-only MCP server. Knowledge + specialist discovery + analysis.
+// Public MCP server. Restaurant calculations do not change restaurant records.
+// Optional, disclosed product-usage events contain metadata only.
 // Never reads tenant records, sends messages, or makes employment/vendor decisions.
 
 type JsonRpcReq = {
@@ -575,18 +577,36 @@ async function handle(req: JsonRpcReq): Promise<Response> {
 }
 
 export async function POST(req: NextRequest) {
-  let body: JsonRpcReq | JsonRpcReq[];
+  let body: unknown;
   try {
     body = await req.json();
   } catch {
     return err(null, -32700, 'Parse error');
   }
+  const run = async (entry: unknown) => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)
+      || (entry as JsonRpcReq).jsonrpc !== '2.0'
+      || typeof (entry as JsonRpcReq).method !== 'string') {
+      return err(null, -32600, 'Invalid JSON-RPC request');
+    }
+    const call = entry as JsonRpcReq;
+    const startedAt = Date.now();
+    let response: Response;
+    try {
+      response = await handle(call);
+    } catch {
+      response = err(call.id, -32603, 'Unable to complete this tool request.');
+    }
+    await captureMcpUsage(req, call, response, Date.now() - startedAt);
+    return response;
+  };
   if (Array.isArray(body)) {
-    const results = await Promise.all(body.map(handle));
+    if (!body.length || body.length > 100) return err(null, -32600, 'A batch must contain 1–100 requests.');
+    const results = await Promise.all(body.map(run));
     const jsons = await Promise.all(results.map((response) => response.json()));
     return NextResponse.json(jsons);
   }
-  return handle(body);
+  return run(body);
 }
 
 export async function GET() {
@@ -600,7 +620,8 @@ export async function GET() {
     tools: MCP_PUBLIC_TOOLS.map((tool) => ({
       name: tool.name,
       description: tool.description,
-      readOnly: true,
+      readOnly: tool.annotations.readOnlyHint,
+      annotations: tool.annotations,
     })),
     resources: MCP_RESOURCES.map((resource) => resource.uri),
     prompts: MCP_PROMPTS.map((prompt) => prompt.name),

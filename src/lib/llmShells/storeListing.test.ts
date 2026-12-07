@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MCP_PUBLIC_ENDPOINT } from '../mcpPublicContract';
+import { MCP_PUBLIC_ENDPOINT, MCP_PUBLIC_TOOLS, MCP_USAGE_PRIVACY_URL } from '../mcpPublicContract';
 import {
   STORE_DIRECTORY_STATUS,
   STORE_LISTING,
@@ -26,7 +26,7 @@ describe('store listing packet', () => {
     expect(packet.listing.supportUrl).toBe('https://www.never86.ai/support');
     expect(packet.listing.privacyUrl).toBe('https://www.never86.ai/privacy');
     expect(packet.listing.termsUrl).toBe('https://www.never86.ai/terms');
-    expect(packet.listing.authentication).toBe('none-public-read-only');
+    expect(packet.listing.authentication).toBe('none-public-analysis');
   });
 
   it('has the public connector 5-positive / 3-negative test pack', () => {
@@ -77,5 +77,11 @@ describe('store listing packet', () => {
     ]);
     expect(submission.test_cases).toHaveLength(5);
     expect(submission.negative_test_cases).toHaveLength(3);
+    for (const tool of MCP_PUBLIC_TOOLS) {
+      expect(submission.tools[tool.name].annotations).toEqual(tool.annotations);
+      expect(submission.tools[tool.name].justifications.read_only_justification).toContain('usage metadata');
+    }
+    expect(submission.app_info.description).toContain('usage_tracking=false');
+    expect(submission.app_info.description).toContain(MCP_USAGE_PRIVACY_URL);
   });
 });

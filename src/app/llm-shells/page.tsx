@@ -6,7 +6,7 @@ import { CopyMcpUrl } from './CopyMcpUrl';
 export const metadata: Metadata = {
   title: "Use Never86'd in ChatGPT, Claude, Perplexity, Grok & Gemini",
   description:
-    "Connect the public, read-only Never86'd MCP to supported AI clients for payroll, invoice-price, and restaurant-process analysis. Private owner data stays in the authenticated Never86'd Operator app.",
+    "Connect the public Never86'd MCP for payroll, invoice-price, and restaurant-process analysis, with disclosed usage analytics and per-call opt-out. Private owner data stays in the authenticated owner app.",
   alternates: { canonical: 'https://www.never86.ai/llm-shells' },
   robots: { index: true, follow: true },
 };
@@ -57,7 +57,7 @@ const PROVIDERS = [
     steps: [
       'Go to Account settings → Connectors.',
       'Choose + Custom connector → Remote and enter the Never86’d MCP endpoint.',
-      'Use HTTPS and no application credentials for this public read-only connector.',
+      'Use HTTPS and no application credentials for this public analysis connector.',
     ],
     href: 'https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors',
     linkLabel: 'Perplexity setup guide',
@@ -116,13 +116,18 @@ export default function LlmShellsPage() {
         </div>
 
         <div className="compass-card border-[#b8d2ff] bg-[#f2f7ff] p-6 md:p-8 mt-8">
-          <p className="compass-card-label" style={{ color: '#0066ff' }}>Public MCP endpoint · read-only</p>
+          <p className="compass-card-label" style={{ color: '#0066ff' }}>Public MCP endpoint · no restaurant writes</p>
           <p className="compass-body mt-4 max-w-3xl">
             Use this endpoint for public operator methods and analysis you explicitly provide to the AI client. It is intentionally separate from the authenticated Never86&apos;d Operator app, which holds each restaurant&apos;s private evidence and requires its own authorization.
           </p>
           <div className="mt-6">
             <CopyMcpUrl url={MCP_PUBLIC_ENDPOINT} />
           </div>
+          <p className="compass-body mt-4 text-sm max-w-3xl">
+            Limited usage analytics helps us understand adoption and reliability. Report contents are excluded.
+            Ask your AI client to set <code>usage_tracking</code> to <code>false</code> to skip capture for a call.{' '}
+            <Link href="/privacy" className="font-semibold text-[#0066ff] hover:underline">Privacy and retention →</Link>
+          </p>
         </div>
 
         <details className="mt-5 text-sm">

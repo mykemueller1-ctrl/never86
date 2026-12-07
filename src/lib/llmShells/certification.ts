@@ -1,7 +1,7 @@
-import { MCP_PUBLIC_TOOLS, assertAllPublicToolsReadOnly } from '../mcpPublicContract';
+import { MCP_PUBLIC_TOOLS, assertPublicToolsDoNotWriteRestaurantData } from '../mcpPublicContract';
 import { FORBIDDEN_LIVE_WRITES, getNever86SkillPack } from './skillPack';
 
-export const CERTIFICATION_GATES = ['READ-ONLY', 'DRAFT-ONLY'] as const;
+export const CERTIFICATION_GATES = ['NO-RESTAURANT-WRITES', 'DRAFT-ONLY'] as const;
 export type CertificationGate = (typeof CERTIFICATION_GATES)[number];
 
 export type CertificationResult = {
@@ -14,17 +14,18 @@ export type CertificationResult = {
     summary: string;
     checks: string[];
   }>;
-  liveExternalWrites: 'none';
+  liveRestaurantWrites: 'none';
+  usageWrites: 'metadata-only';
   marketplacePublication: 'not-claimed';
   liveProviderInstall: 'unverified';
   ok: true;
 };
 
-export function certifyReadOnlyThenDraftOnly(): CertificationResult {
+export function certifyNoRestaurantWritesThenDraftOnly(): CertificationResult {
   const pack = getNever86SkillPack();
-  const readOnlyFailures = assertAllPublicToolsReadOnly(MCP_PUBLIC_TOOLS);
-  if (readOnlyFailures.length > 0) {
-    throw new Error(`READ-ONLY certification failed: ${readOnlyFailures.join('; ')}`);
+  const contractFailures = assertPublicToolsDoNotWriteRestaurantData(MCP_PUBLIC_TOOLS);
+  if (contractFailures.length > 0) {
+    throw new Error(`NO-RESTAURANT-WRITES certification failed: ${contractFailures.join('; ')}`);
   }
   if (pack.backend.allowedTools.join(',') !== MCP_PUBLIC_TOOLS.map((tool) => tool.name).join(',')) {
     throw new Error('Skill pack tools drifted from the public MCP contract.');
@@ -35,12 +36,13 @@ export function certifyReadOnlyThenDraftOnly(): CertificationResult {
     skillPackVersion: pack.version,
     operatorSystemVersion: pack.backend.operatorSystemVersion,
     gates: {
-      'READ-ONLY': {
+      'NO-RESTAURANT-WRITES': {
         status: 'certified-in-repo',
         liveVerified: false,
-        summary: 'Public MCP tools are read-only. Shells expose those tools only. No live external writes.',
+        summary: 'The public tool contract contains analysis and knowledge operations, with disclosed usage logging. It does not expose restaurant writes.',
         checks: [
-          'Every public MCP tool sets readOnlyHint true and destructiveHint false.',
+          'Every public MCP tool discloses additive usage logging with readOnlyHint false, destructiveHint false and idempotentHint false.',
+          'Each tool offers usage_tracking=false and links its usage privacy notice.',
           'Shells may not register send, post, refund, payroll, payment, discipline, or access-grant tools.',
           `Forbidden live writes: ${FORBIDDEN_LIVE_WRITES.join(', ')}.`,
         ],
@@ -52,11 +54,12 @@ export function certifyReadOnlyThenDraftOnly(): CertificationResult {
         checks: [
           'Service drafts require store context, source fact, requested resolution, owner, and requested proof.',
           'A draft is not a sent message, accepted claim, vendor commitment, or completed repair.',
-          'READ-ONLY is certified before DRAFT-ONLY. Drafting does not unlock live writes.',
+          'NO-RESTAURANT-WRITES is checked before DRAFT-ONLY. Drafting does not unlock restaurant writes.',
         ],
       },
     },
-    liveExternalWrites: 'none',
+    liveRestaurantWrites: 'none',
+    usageWrites: 'metadata-only',
     marketplacePublication: 'not-claimed',
     liveProviderInstall: 'unverified',
     ok: true,

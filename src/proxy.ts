@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { verifyOperatorSession, OPERATOR_COOKIE } from '@/lib/operatorSession';
 import { OWNER_DESK_POST_AUTH_REDIRECT } from '@/lib/ownerDeskAuth';
 import { OWNER_SEAT_LOGIN_HREF, ownerSeatUnauthenticatedRedirect } from '@/lib/ownerSeatGate';
+import { mcpUsageOwnerPageAuthorized } from '@/lib/mcpUsageAuth';
 
 export const config = {
   matcher: [
@@ -26,6 +27,16 @@ async function sha256Hex(input: string): Promise<string> {
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // Only this report admits the exact signed owner identity. Other admin
+  // surfaces keep their existing access rules. The page repeats this gate.
+  if (pathname === '/admin/mcp-usage' || pathname === '/admin/mcp-usage/') {
+    const allowed = await mcpUsageOwnerPageAuthorized(req);
+    const response = allowed ? NextResponse.next() : NextResponse.redirect(new URL('/login?next=%2Fadmin%2Fmcp-usage', req.url));
+    response.headers.set('Cache-Control', 'private, no-store, max-age=0');
+    response.headers.set('Vary', 'Cookie');
+    return response;
+  }
 
   const ownerSeatLogin = ownerSeatUnauthenticatedRedirect(pathname);
   if (ownerSeatLogin) {

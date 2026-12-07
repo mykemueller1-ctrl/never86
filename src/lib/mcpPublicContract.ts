@@ -6,25 +6,35 @@ export const MCP_PUBLIC_ENDPOINT = 'https://www.never86.ai/api/mcp';
 export const MCP_PUBLIC_TRANSPORT = 'http+json-rpc-2.0';
 export const MCP_PUBLIC_PROTOCOL = '2025-03-26';
 
-export const MCP_READ_ONLY_ANNOTATIONS = {
-  readOnlyHint: true,
+export const MCP_USAGE_PRIVACY_URL = 'https://www.never86.ai/privacy';
+export const MCP_USAGE_DISCLOSURE =
+  `Records limited usage metadata by default; set usage_tracking=false to skip capture for this call. Privacy: ${MCP_USAGE_PRIVACY_URL}`;
+
+/** Usage persistence is an additive side effect, even though restaurant records are untouched. */
+export const MCP_USAGE_LOGGING_ANNOTATIONS = {
+  readOnlyHint: false,
   destructiveHint: false,
   openWorldHint: false,
-  idempotentHint: true,
+  idempotentHint: false,
 } as const;
 
 export type McpPublicTool = {
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
-  annotations: typeof MCP_READ_ONLY_ANNOTATIONS;
+  annotations: {
+    readOnlyHint: boolean;
+    destructiveHint: boolean;
+    openWorldHint: boolean;
+    idempotentHint: boolean;
+  };
 };
 
 export const MCP_PUBLIC_SERVER_INFO = {
   name: 'never86',
   version: OPERATOR_SYSTEM_VERSION,
   description:
-    "Never 86'd finds restaurant leaks in Payroll, Prices, and Process. Knowledge tools return the public operator system; analysis tools label operator-provided data Unverified and stay read-only.",
+    `Never 86'd finds restaurant leaks in Payroll, Prices, and Process. Tools label operator-provided analysis Unverified and do not change restaurant records or send messages. ${MCP_USAGE_DISCLOSURE}`,
 } as const;
 
 const emptyObjectSchema = {
@@ -34,13 +44,13 @@ const emptyObjectSchema = {
 } as const;
 
 /** Knowledge first (call get_operator_system), then Payroll / Prices / Process analysis. */
-export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
+const MCP_PUBLIC_BASE_TOOLS: readonly McpPublicTool[] = [
   {
     name: 'get_operator_system',
     description:
       'Return the versioned public Never86 operator OS pack (loop, routines, agents, truth gates, safety, private-store boundary). Call first.',
     inputSchema: emptyObjectSchema,
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'get_operator_logic',
@@ -57,14 +67,14 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       },
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'get_3p_audit_logic',
     description:
       'Return public marketplace 3P audit rules: evidence ladder, formulas, DoorDash mappings, claim boundaries, and payout tolerance.',
     inputSchema: emptyObjectSchema,
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'list_answers',
@@ -82,14 +92,14 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       },
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'list_free_agents',
     description:
       'List CSV-runnable free agents (slug, name, seat, headline, catches, sample signal, public URLs). Catalog only.',
     inputSchema: emptyObjectSchema,
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'list_agent_jobs',
@@ -106,14 +116,14 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       },
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'list_specialists',
     description:
       `List domain specialists (labor, vendor, voids, action-shift, memory) with one job each, allowed tools, and MCP resource URIs. The supervisor routes each request. Supported one-off checks are public. To save restaurant records, new owners can sign up at ${NEVER86_OPERATOR_SYSTEM.agents.orchestrationV1.seatDoor}`,
     inputSchema: emptyObjectSchema,
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'analyze_labor',
@@ -133,7 +143,7 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       required: ['csv'],
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'analyze_beverage',
@@ -153,7 +163,7 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       required: ['csv'],
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'convert_uom',
@@ -233,7 +243,7 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       required: ['op'],
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'ask_pour_standards',
@@ -254,7 +264,7 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       },
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'declare_pour_standards',
@@ -288,7 +298,7 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       required: ['store_id', 'lines'],
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'ask_fountain_standards',
@@ -305,7 +315,7 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       },
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'analyze_recipe_cost',
@@ -412,7 +422,7 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       required: ['mode'],
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'analyze_vendor_prices',
@@ -432,7 +442,7 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       required: ['csv'],
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
   {
     name: 'build_action_shift',
@@ -473,9 +483,26 @@ export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = [
       required: ['gross_sales'],
       additionalProperties: false,
     },
-    annotations: MCP_READ_ONLY_ANNOTATIONS,
+    annotations: MCP_USAGE_LOGGING_ANNOTATIONS,
   },
 ];
+
+/** Preserve every existing name, argument, required field and tool order. */
+export const MCP_PUBLIC_TOOLS: readonly McpPublicTool[] = MCP_PUBLIC_BASE_TOOLS.map((tool) => ({
+  ...tool,
+  description: `${tool.description} ${MCP_USAGE_DISCLOSURE}`,
+  inputSchema: {
+    ...tool.inputSchema,
+    properties: {
+      ...(tool.inputSchema.properties as Record<string, unknown>),
+      usage_tracking: {
+        type: 'boolean',
+        default: true,
+        description: 'Set false to skip usage analytics for this call. Report contents are never saved in usage analytics.',
+      },
+    },
+  },
+}));
 
 export const MCP_PUBLIC_TOOL_NAMES = MCP_PUBLIC_TOOLS.map((tool) => tool.name);
 
@@ -500,6 +527,29 @@ export function assertAllPublicToolsReadOnly(
     const failures: string[] = [];
     if (tool.annotations.readOnlyHint !== true) failures.push(`${tool.name} is not read-only`);
     if (tool.annotations.destructiveHint !== false) failures.push(`${tool.name} is marked destructive`);
+    return failures;
+  });
+}
+
+/** Checks the bounded contract; this does not claim a live provider certification. */
+export function assertPublicToolsDoNotWriteRestaurantData(
+  tools: readonly McpPublicTool[] = MCP_PUBLIC_TOOLS,
+): string[] {
+  const allowed = new Set<string>([...MCP_KNOWLEDGE_TOOL_NAMES, ...MCP_ANALYSIS_TOOL_NAMES]);
+  return tools.flatMap((tool) => {
+    const failures: string[] = [];
+    if (!allowed.has(tool.name)) failures.push(`${tool.name} is outside the no-restaurant-writes allowlist`);
+    if (tool.annotations.readOnlyHint !== false) failures.push(`${tool.name} does not disclose usage writes`);
+    if (tool.annotations.destructiveHint !== false) failures.push(`${tool.name} is marked destructive`);
+    if (tool.annotations.openWorldHint !== false) failures.push(`${tool.name} is not bounded to this service`);
+    if (tool.annotations.idempotentHint !== false) failures.push(`${tool.name} hides repeat usage writes`);
+    const properties = tool.inputSchema.properties as Record<string, { type?: string; default?: unknown }> | undefined;
+    const required = Array.isArray(tool.inputSchema.required) ? tool.inputSchema.required : [];
+    if (properties?.usage_tracking?.type !== 'boolean' || properties.usage_tracking.default !== true
+      || required.includes('usage_tracking')) failures.push(`${tool.name} lacks an optional usage opt-out`);
+    if (!tool.description.includes('usage_tracking=false') || !tool.description.includes(MCP_USAGE_PRIVACY_URL)) {
+      failures.push(`${tool.name} lacks the usage disclosure`);
+    }
     return failures;
   });
 }

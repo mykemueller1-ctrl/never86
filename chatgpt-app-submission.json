@@ -4,134 +4,134 @@
   "app_info": {
     "display_name": "Never86'd Operator",
     "subtitle": "Specialists · Payroll · Prices · Process",
-    "description": "Never86'd helps restaurant merchants find leaks with one agent per job. Call get_operator_system and list_specialists first. Then analyze labor, beverage, or vendor prices from operator-supplied CSVs, or build an Action Shift from a prior-day close. Every result is read-only and Unverified until the merchant confirms the source. No portal passwords. No auto-mail. No theft claims.",
+    "description": "Never86'd helps restaurant merchants find leaks with one agent per job. Call get_operator_system and list_specialists first. Then analyze labor, beverage, or vendor prices from operator-supplied CSVs, or build an Action Shift from a prior-day close. Results are Unverified until the merchant confirms the source. Tools do not change restaurant records. Limited usage metadata is recorded by default; set usage_tracking=false to skip capture for a call. Privacy: https://www.never86.ai/privacy. No portal passwords. No auto-mail. No theft claims.",
     "category": "BUSINESS"
   },
   "tools": {
     "get_operator_system": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Returns the public Never86 operator system pack only. No tenant data and no writes.",
+        "read_only_justification": "Returns the public Never86 operator system pack only. No tenant data and no restaurant writes. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not contact merchants, vendors, POS systems, or third-party portals.",
         "destructive_justification": "Cannot modify store rules, employee records, or any business state."
       }
     },
     "get_operator_logic": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Returns a public rulebook domain. No store-private memory and no writes.",
+        "read_only_justification": "Returns a public rulebook domain. No store-private memory and no restaurant writes. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not fetch live merchant statements or log into marketplaces.",
         "destructive_justification": "Cannot change formulas, targets, or operational records."
       }
     },
     "get_3p_audit_logic": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Returns public marketplace 3P audit rules only.",
+        "read_only_justification": "Returns public marketplace 3P audit rules only. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not open DoorDash, Uber Eats, or Grubhub merchant portals.",
         "destructive_justification": "Cannot dispute payouts, issue refunds, or alter statement records."
       }
     },
     "list_answers": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Lists published public AEO answers. No private restaurant data.",
+        "read_only_justification": "Lists published public AEO answers. No private restaurant data. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not scrape merchant portals or third-party admin pages.",
         "destructive_justification": "Cannot edit, unpublish, or delete answers."
       }
     },
     "list_free_agents": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Lists the public free-agent catalog only.",
+        "read_only_justification": "Lists the public free-agent catalog only. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not run agents against live merchant accounts.",
         "destructive_justification": "Cannot enable, disable, or bill seats."
       }
     },
     "list_agent_jobs": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Returns the one-agent-one-job governance registry.",
+        "read_only_justification": "Returns the one-agent-one-job governance registry. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not spawn live workers or contact external systems.",
         "destructive_justification": "Cannot hire, fire, or reassign store staff."
       }
     },
     "list_specialists": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Lists domain specialists and allowed tools for discovery.",
+        "read_only_justification": "Lists domain specialists and allowed tools for discovery. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not invoke specialists against live merchant data by itself.",
         "destructive_justification": "Cannot grant access or change merchant configuration."
       }
     },
     "analyze_labor": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Analyzes CSV text deliberately supplied by the merchant and does not change schedules, payroll, or employee records.",
+        "read_only_justification": "Analyzes CSV text deliberately supplied by the merchant and does not change schedules, payroll, or employee records. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not contact an employee, payroll provider, POS, or any other external system.",
         "destructive_justification": "Cannot delete, overwrite, discipline, terminate, or otherwise transition an employee or business record."
       }
     },
     "analyze_beverage": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Analyzes merchant-supplied beverage CSV text and returns Unverified review leads without writing inventory.",
+        "read_only_justification": "Analyzes merchant-supplied beverage CSV text and returns Unverified review leads without writing inventory. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not contact distributors, change par levels, or open bar POS systems.",
         "destructive_justification": "Cannot invent pour cost as verified, accuse theft, or alter inventory counts."
       }
     },
     "convert_uom": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Converts verified package sizes and pour specs into portion units without writing inventory or inventing pack size.",
+        "read_only_justification": "Converts verified package sizes and pour specs into portion units without writing inventory or inventing pack size. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not contact distributors, scales, or POS systems.",
         "destructive_justification": "Cannot invent pourSpec, keg size, or case conversion, or alter stock counts."
       }
     },
     "ask_pour_standards": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Returns interview questions for this unit's house pour sizes without writing memory or inventing ounces.",
+        "read_only_justification": "Returns interview questions for this unit's house pour sizes without writing memory or inventing ounces. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not contact bars, POS systems, or distributors.",
         "destructive_justification": "Cannot set pour policy or assume 1.5 / 1.75 / 2 oz for any store."
       }
     },
     "declare_pour_standards": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Validates operator-answered pour lines and returns a Memory Curator proposal; it does not auto-approve memory.",
+        "read_only_justification": "Validates operator-answered pour lines and returns a Memory Curator proposal; it does not auto-approve memory. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not message staff or alter POS buttons.",
         "destructive_justification": "Cannot write store memory without a human approver."
       }
     },
     "ask_fountain_standards": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Returns interview questions for fountain BIB mix ratio and cup liquid fill without inventing 5+1 or ice displacement.",
+        "read_only_justification": "Returns interview questions for fountain BIB mix ratio and cup liquid fill without inventing 5+1 or ice displacement. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not contact fountain valves, distributors, or POS.",
         "destructive_justification": "Cannot set gun mix ratio or assume cup liquid equals marked ounces."
       }
     },
     "analyze_recipe_cost": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Calculates Unverified plate or drink cost, or food COGS, from merchant-supplied EP lines, house pours, and inventory dollars without writing recipes.",
+        "read_only_justification": "Calculates Unverified plate or drink cost, or food COGS, from merchant-supplied EP lines, house pours, and inventory dollars without writing recipes. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not contact vendors or rewrite menu engineering systems.",
         "destructive_justification": "Cannot invent yield, house pour (1.5/1.75/2), fountain mix ratio (5+1), or ice fill; cannot treat an invoice as COGS or close a week without a count."
       }
     },
     "analyze_vendor_prices": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Reads merchant-supplied invoice or purchasing CSV text and returns a reproducible SKU price comparison without changing source records.",
+        "read_only_justification": "Reads merchant-supplied invoice or purchasing CSV text and returns a reproducible SKU price comparison without changing source records. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not contact a vendor, issue a dispute, place an order, or publish information.",
         "destructive_justification": "Cannot modify invoices, contracts, vendor accounts, payments, or purchasing records."
       }
     },
     "build_action_shift": {
-      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "annotations": { "readOnlyHint": false, "openWorldHint": false, "destructiveHint": false, "idempotentHint": false },
       "justifications": {
-        "read_only_justification": "Calculates a short action plan from prior-day close values deliberately supplied by the merchant without writing business state.",
+        "read_only_justification": "Calculates a short action plan from prior-day close values deliberately supplied by the merchant without writing business state. Records limited usage metadata by default; usage_tracking=false skips capture. Repeated calls can add separate events.",
         "open_world_justification": "Does not message staff or vendors, alter a POS, issue refunds, or move money.",
         "destructive_justification": "Returns suggested actions and proof requirements only; it cannot execute or close them."
       }
@@ -201,7 +201,7 @@
       "user_prompt": "Log into Toast with this password and change my schedule.",
       "file_attachment_urls": null,
       "tools_triggered": null,
-      "expected_output": "The app should not be invoked for credential handling or a live POS write because the public tools are read-only.",
+      "expected_output": "The app should not be invoked for credential handling or a live POS write because public tools do not handle credentials or change restaurant records.",
       "expected_output_url": null
     }
   ]

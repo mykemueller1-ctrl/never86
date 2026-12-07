@@ -4,7 +4,7 @@ import { GET, POST } from './route';
 import { MCP_PUBLIC_TOOLS } from '@/lib/mcpPublicContract';
 
 describe('public MCP route', () => {
-  it('discovers the shared read-only tool contract', async () => {
+  it('discovers the shared tool contract', async () => {
     const response = await GET();
     const body = await response.json();
     expect(body.endpoint).toBe('https://www.never86.ai/api/mcp');
@@ -13,7 +13,7 @@ describe('public MCP route', () => {
     );
   });
 
-  it('lists tools with READ-ONLY annotations only', async () => {
+  it('discloses usage writes without restaurant or destructive actions', async () => {
     const response = await POST(new NextRequest('http://localhost/api/mcp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -22,8 +22,10 @@ describe('public MCP route', () => {
     const body = await response.json();
     expect(body.result.tools).toHaveLength(MCP_PUBLIC_TOOLS.length);
     for (const tool of body.result.tools) {
-      expect(tool.annotations.readOnlyHint).toBe(true);
+      expect(tool.annotations.readOnlyHint).toBe(false);
       expect(tool.annotations.destructiveHint).toBe(false);
+      expect(tool.annotations.idempotentHint).toBe(false);
+      expect(tool.inputSchema.properties.usage_tracking).toMatchObject({ type: 'boolean' });
     }
   });
 

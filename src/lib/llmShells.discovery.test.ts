@@ -65,7 +65,7 @@ describe('llm-shells durable status claims', () => {
     expect(matrix.status.liveProviderInstall).toBe('unverified');
     expect(matrix.status.marketplacePublication).toBe('not-submitted');
     expect(matrix.status.credentials).toBe('none-claimed');
-    expect(matrix.status.readOnlyCertified).toBe('certified-in-repo');
+    expect(matrix.status.noRestaurantWritesCertified).toBe('certified-in-repo');
     expect(matrix.status.draftOnlyCertified).toBe('certified-in-repo');
     expect(matrix.shells.map((shell) => shell.provider)).toEqual([
       'chatgpt',
@@ -79,10 +79,10 @@ describe('llm-shells durable status claims', () => {
       'Marketplace publication: not submitted.',
       'Credentials: none claimed.',
       'Consumer Gemini custom-MCP install: not claimed.',
-      'READ-ONLY and DRAFT-ONLY: certified in repo.',
+      'NO-RESTAURANT-WRITES and DRAFT-ONLY: certified in repo.',
     ]);
 
-    expect(pageSource).toContain('Public MCP endpoint · read-only');
+    expect(pageSource).toContain('Public MCP endpoint · no restaurant writes');
     expect(pageSource).toContain('Remote MCP · developer mode');
     expect(pageSource).toContain('Remote MCP · custom connector');
     expect(pageSource).toContain('Remote MCP · developer/API path');

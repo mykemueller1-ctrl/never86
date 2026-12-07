@@ -5,7 +5,7 @@ export const EXISTING_NEVER86_ARTIFACTS = {
     contract: 'src/lib/mcpPublicContract.ts',
     docsPage: 'src/app/mcp/page.tsx',
     owns: ['public tools', 'operator system pack', 'public logic', '3P quick win', 'Action Shift ranking from typed inputs'],
-    auth: 'none — public read-only surface, no operator database',
+    auth: 'none — public analysis surface with disclosed usage logging, no private restaurant access',
   },
   operatorSystem: {
     versionSource: 'src/lib/operatorSystem.ts',

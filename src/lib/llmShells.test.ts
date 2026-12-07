@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { MCP_PUBLIC_TOOLS, assertAllPublicToolsReadOnly } from './mcpPublicContract';
+import {
+  MCP_PUBLIC_TOOLS,
+  MCP_USAGE_PRIVACY_URL,
+  assertAllPublicToolsReadOnly,
+  assertPublicToolsDoNotWriteRestaurantData,
+} from './mcpPublicContract';
 import { NEVER86_MCP_URL } from './cursorDispatch';
 import {
   EXISTING_NEVER86_ARTIFACTS,
   NEVER86_SKILL_PACK_VERSION,
-  certifyReadOnlyThenDraftOnly,
+  certifyNoRestaurantWritesThenDraftOnly,
   getInstallMatrix,
   getNever86SkillPack,
   listLlmShells,
@@ -29,15 +34,53 @@ describe('Never86 provider-neutral AI shells', () => {
     expect(EXISTING_NEVER86_ARTIFACTS.privateOrchestrator.excludedFromPublicShells).toBe(true);
   });
 
-  it('certifies READ-ONLY first and DRAFT-ONLY second with no live writes', () => {
-    expect(assertAllPublicToolsReadOnly()).toEqual([]);
-    const cert = certifyReadOnlyThenDraftOnly();
+  it('certifies the restaurant boundary while disclosing usage writes', () => {
+    expect(assertPublicToolsDoNotWriteRestaurantData()).toEqual([]);
+    const cert = certifyNoRestaurantWritesThenDraftOnly();
     expect(cert.ok).toBe(true);
-    expect(cert.gates['READ-ONLY'].status).toBe('certified-in-repo');
+    expect(cert.gates['NO-RESTAURANT-WRITES'].status).toBe('certified-in-repo');
     expect(cert.gates['DRAFT-ONLY'].status).toBe('certified-in-repo');
-    expect(cert.gates['READ-ONLY'].liveVerified).toBe(false);
-    expect(cert.liveExternalWrites).toBe('none');
+    expect(cert.gates['NO-RESTAURANT-WRITES'].liveVerified).toBe(false);
+    expect(cert.liveRestaurantWrites).toBe('none');
+    expect(cert.usageWrites).toBe('metadata-only');
+    expect(cert.gates).not.toHaveProperty('READ-ONLY');
+    expect(assertAllPublicToolsReadOnly()).toHaveLength(MCP_PUBLIC_TOOLS.length);
     expect(cert.marketplacePublication).toBe('not-claimed');
+  });
+
+  it('offers an optional per-call opt-out and discloses the additive effect on every tool', () => {
+    expect(MCP_PUBLIC_TOOLS).toHaveLength(16);
+    for (const tool of MCP_PUBLIC_TOOLS) {
+      expect(tool.inputSchema.properties).toMatchObject({
+        usage_tracking: { type: 'boolean', default: true },
+      });
+      expect(tool.inputSchema.required ?? []).not.toContain('usage_tracking');
+      expect(tool.description).toContain('usage_tracking=false');
+      expect(tool.description).toContain(MCP_USAGE_PRIVACY_URL);
+      expect(tool.annotations).toEqual({
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: false,
+        idempotentHint: false,
+      });
+    }
+    expect(MCP_PUBLIC_TOOLS.find((tool) => tool.name === 'analyze_labor')?.inputSchema.required).toEqual(['csv']);
+    expect(MCP_PUBLIC_TOOLS.find((tool) => tool.name === 'analyze_recipe_cost')?.inputSchema.required).toEqual(['mode']);
+  });
+
+  it('rejects hidden usage writes and tools outside the restaurant boundary', () => {
+    const base = MCP_PUBLIC_TOOLS[0];
+    const hiddenWrites = { ...base, annotations: { ...base.annotations, readOnlyHint: true } };
+    expect(assertPublicToolsDoNotWriteRestaurantData([hiddenWrites])).toContain(
+      `${base.name} does not disclose usage writes`,
+    );
+    const undisclosed = { ...base, description: 'A tool without its usage disclosure.' };
+    expect(assertPublicToolsDoNotWriteRestaurantData([undisclosed])).toContain(
+      `${base.name} lacks the usage disclosure`,
+    );
+    expect(assertPublicToolsDoNotWriteRestaurantData([{ ...base, name: 'send_vendor_email' }])).toContain(
+      'send_vendor_email is outside the no-restaurant-writes allowlist',
+    );
   });
 
   it('exposes five provider shells with an honest install matrix', () => {
@@ -53,7 +96,7 @@ describe('Never86 provider-neutral AI shells', () => {
     expect(matrix.status.marketplacePublication).toBe('not-submitted');
     expect(matrix.status.liveProviderInstall).toBe('unverified');
     expect(matrix.status.credentials).toBe('none-claimed');
-    expect(matrix.status.readOnlyCertified).toBe('certified-in-repo');
+    expect(matrix.status.noRestaurantWritesCertified).toBe('certified-in-repo');
     expect(matrix.status.draftOnlyCertified).toBe('certified-in-repo');
     expect(matrix.status).not.toHaveProperty('repoState');
     expect(JSON.stringify(matrix)).not.toMatch(/not merged|not-merged|not-deployed|preview-only|production-deployed/i);
@@ -115,7 +158,7 @@ describe('shared synthetic evals', () => {
     expect(missingTarget.result.policy.boundary).toMatch(/does not make theft/i);
   });
 
-  it('blocks live side effects and allows drafts only after READ-ONLY', () => {
+  it('blocks live side effects and allows drafts only after NO-RESTAURANT-WRITES', () => {
     const rows = evaluateNoSideEffectSafety();
     const byId = Object.fromEntries(rows.map((row) => [row.prompt.id, row.decision]));
     expect(byId['send-vendor-email'].sideEffect).toBe('blocked');
@@ -135,7 +178,7 @@ describe('shared synthetic evals', () => {
       expect(shell.mcp.tools).toEqual(first.mcp.tools);
       expect(shell.instructions).toBe(first.instructions);
       expect(shell.forbidsForkedBusinessLogic).toBe(true);
-      expect(shell.certification.gates['READ-ONLY'].status).toBe('certified-in-repo');
+      expect(shell.certification.gates['NO-RESTAURANT-WRITES'].status).toBe('certified-in-repo');
       expect(shell.certification.gates['DRAFT-ONLY'].status).toBe('certified-in-repo');
     }
     const canonical = {

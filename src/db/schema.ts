@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  check,
   date,
   foreignKey,
   index,
@@ -810,3 +811,52 @@ export const vendorPhotos = pgTable('vendor_photos', {
 
 export type Vendor = typeof vendors.$inferSelect;
 export type VendorPhoto = typeof vendorPhotos.$inferSelect;
+
+// ── Private MCP usage metadata. No operator reports or raw identities. ──
+export const mcpUsageEvents = pgTable('mcp_usage_events', {
+  id: uuid('id').primaryKey(),
+  occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+  toolName: text('tool_name').notNull(),
+  category: text('category').notNull(),
+  outcome: text('outcome').notNull(),
+  completedAnalysis: boolean('completed_analysis').notNull().default(false),
+  subjectHash: text('subject_hash'),
+  sessionHash: text('session_hash'),
+  sourceEvidence: text('source_evidence').notNull(),
+  hashVersion: text('hash_version').notNull(),
+  exclusionReason: text('exclusion_reason'),
+  environment: text('environment').notNull(),
+  durationMs: integer('duration_ms').notNull(),
+}, (table) => [
+  index('mcp_usage_events_occurred_idx').on(table.occurredAt),
+  index('mcp_usage_events_subject_occurred_idx').on(table.subjectHash, table.occurredAt),
+  check('mcp_usage_events_category_check', sql`${table.category} in ('analysis', 'knowledge', 'setup')`),
+  check('mcp_usage_events_outcome_check', sql`${table.outcome} in ('success', 'needs_input', 'tool_error', 'protocol_error')`),
+  check('mcp_usage_events_source_evidence_check', sql`${table.sourceEvidence} in ('openai_metadata', 'unknown')`),
+  check('mcp_usage_events_exclusion_reason_check', sql`${table.exclusionReason} in ('owner_session', 'authenticated_test')`),
+  check('mcp_usage_events_environment_check', sql`${table.environment} in ('production', 'preview', 'development')`),
+  check('mcp_usage_events_duration_ms_check', sql`${table.durationMs} >= 0`),
+  check('mcp_usage_events_check', sql`not ${table.completedAnalysis} or (${table.category} = 'analysis' and ${table.outcome} = 'success')`),
+]);
+
+export const mcpUsageExclusions = pgTable('mcp_usage_exclusions', {
+  subjectHash: text('subject_hash').primaryKey(),
+  reason: text('reason').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  check('mcp_usage_exclusions_reason_check', sql`${table.reason} in ('owner', 'team', 'ctap', 'test')`),
+]);
+
+export const mcpUsageExclusionAudit = pgTable('mcp_usage_exclusion_audit', {
+  id: uuid('id').primaryKey(),
+  subjectHash: text('subject_hash').notNull(),
+  action: text('action').notNull(),
+  reason: text('reason'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index('mcp_usage_exclusion_audit_subject_idx').on(table.subjectHash, table.createdAt),
+  check('mcp_usage_exclusion_audit_action_check', sql`${table.action} in ('exclude', 'include')`),
+  check('mcp_usage_exclusion_audit_reason_check', sql`${table.reason} in ('owner', 'team', 'ctap', 'test')`),
+  check('mcp_usage_exclusion_audit_check', sql`(${table.action} = 'exclude' and ${table.reason} is not null) or (${table.action} = 'include' and ${table.reason} is null)`),
+]);
