@@ -42,7 +42,8 @@ export default function StoreListingPage() {
           Verify first. <em>Publish second.</em>
         </h1>
         <p className="compass-body text-lg mb-8">
-          The public read-only MCP can be added as a custom remote connector on supported providers today.
+          The public analysis MCP can be added as a custom remote connector on supported providers today.
+          It does not change restaurant records. Limited usage logging and the per-call opt-out are disclosed in its tool descriptions.
           Directory or plugin publication is a separate provider-review step and is never marked complete until the provider approves it.
         </p>
 

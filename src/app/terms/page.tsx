@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: "Terms · Never 86'd",
   description:
-    "Terms for the public Never 86'd MCP and website. Read-only. Draft-only. Unverified is not a guarantee.",
+    "Terms for the public Never 86'd MCP and website. No restaurant writes. Messages stay drafts. Unverified is not a guarantee.",
   alternates: { canonical: 'https://www.never86.ai/terms' },
   robots: { index: true, follow: true },
 };
@@ -27,10 +27,10 @@ export default function TermsPage() {
       <article className="max-w-3xl mx-auto px-6 pt-16 pb-24">
         <p className="compass-eyebrow mb-6">— Terms</p>
         <h1 className="compass-display text-5xl md:text-6xl mb-8">
-          Public pack. <em>Read-only.</em>
+          Public analysis. <em>You decide.</em>
         </h1>
         <p className="compass-body text-lg mb-10">
-          Last updated August 28, 2026. Never 86{"'"}d Inc.
+          Last updated December 6, 2026. Never 86{"'"}d Inc.
         </p>
 
         <div className="space-y-8 compass-body text-base">
@@ -43,7 +43,7 @@ export default function TermsPage() {
           <section>
             <h2 className="font-serif text-2xl text-[#1d1d1f] mb-3">Rules</h2>
             <ul className="list-disc pl-5 space-y-2">
-              <li>READ-ONLY first. DRAFT-ONLY second. You review and send any vendor or service message.</li>
+              <li>No restaurant writes. Vendor or service messages stay drafts for you to review and send. Limited usage logging follows our privacy notice.</li>
               <li>Unverified figures stay Unverified. Missing Evidence is not $0.</li>
               <li>Variance is not theft, discipline, a contract finding, or guaranteed savings.</li>
               <li>Do not paste passwords, PANs, or staff SSNs into the public pack.</li>

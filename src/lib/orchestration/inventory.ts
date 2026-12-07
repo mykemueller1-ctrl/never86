@@ -81,7 +81,7 @@ export const ORCHESTRATION_INVENTORY: readonly InventoryRow[] = [
     name: 'Never86 Operator System MCP',
     kind: 'mcp',
     repo: 'mykemueller1-ctrl/never86',
-    purpose: 'Read-only knowledge + analysis at /api/mcp.',
+    purpose: 'Knowledge and analysis at /api/mcp with disclosed usage logging and no restaurant writes.',
     status: 'live',
     disposition: 'keep',
     note: 'https://www.never86.ai/api/mcp. Do not bundle hunter/sales-org tools here.',

@@ -35,7 +35,7 @@ export function routeIntent(input: SupervisorInput): RouteReceipt | RouteFailure
     return {
       ok: false,
       error: 'operator_id_required',
-      hint: 'Open /portal with a house code. Public MCP stays read-only and tenant-less.',
+      hint: 'Open /portal with a house code. Public MCP does not open private tenant data or write restaurant records.',
     };
   }
   if (input.houseCodeVerified !== true) {

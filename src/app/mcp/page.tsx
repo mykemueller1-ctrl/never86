@@ -5,7 +5,7 @@ import { MCP_PUBLIC_ENDPOINT, MCP_PUBLIC_TOOLS } from '@/lib/mcpPublicContract';
 export const metadata: Metadata = {
   title: "Never86'd MCP · Operator specialists + Payroll, Prices, Process",
   description:
-    "Public read-only Never86'd MCP: operator system knowledge, one supervisor, labor / vendor / voids / Action Shift / memory specialists.",
+    "Public Never86'd MCP: restaurant analysis without restaurant writes, with disclosed usage analytics and per-call opt-out.",
   alternates: { canonical: 'https://www.never86.ai/mcp' },
   robots: { index: true, follow: true },
 };
@@ -33,7 +33,7 @@ export default function McpPage() {
           <span className="compass-mark">N</span>
           <span>
             <p className="font-serif text-[24px] leading-none text-ink-800">Never86&apos;d · MCP</p>
-            <p className="compass-eyebrow-dim mt-2">Knowledge · specialists · read-only analysis</p>
+            <p className="compass-eyebrow-dim mt-2">Knowledge · specialists · restaurant analysis</p>
           </span>
         </Link>
         <Link href="/llm-shells" className="compass-pill"><span>Try in ChatGPT</span></Link>
@@ -49,6 +49,13 @@ export default function McpPage() {
           <span className="font-semibold">list_specialists</span> — one agent, one job. Analysis tools only use
           data supplied in the current call, label results Unverified, and never take portal passwords, send mail,
           or invent a close.
+        </p>
+
+        <p className="compass-body mt-5 text-sm max-w-3xl">
+          We record limited, pseudonymous usage information to understand adoption and reliability.
+          Report contents are excluded from usage analytics. Ask your AI client to set{' '}
+          <code>usage_tracking</code> to <code>false</code> for any call you want excluded.{' '}
+          <Link href="/privacy" className="font-semibold text-[#0066ff] hover:underline">Privacy and retention →</Link>
         </p>
 
         <div className="compass-card border-[#b8d2ff] bg-[#f2f7ff] p-6 md:p-8 mt-10">

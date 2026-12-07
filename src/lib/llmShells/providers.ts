@@ -1,5 +1,5 @@
 import { MCP_PUBLIC_ENDPOINT, MCP_PUBLIC_TOOL_NAMES } from '../mcpPublicContract';
-import { certifyReadOnlyThenDraftOnly } from './certification';
+import { certifyNoRestaurantWritesThenDraftOnly } from './certification';
 import { NEVER86_SKILL_PACK_ID, NEVER86_SKILL_PACK_VERSION, SHARED_SKILL_INSTRUCTIONS, getNever86SkillPack } from './skillPack';
 
 export const LLM_SHELL_PROVIDERS = ['chatgpt', 'claude', 'perplexity', 'grok', 'gemini'] as const;
@@ -10,8 +10,8 @@ export type HonestInstallStatus = {
   liveProviderInstall: 'unverified';
   credentials: 'none-claimed';
   oauthForRestaurantTenant: 'not-claimed';
-  publicMcpAuth: 'none-public-read-only';
-  readOnlyCertified: 'certified-in-repo';
+  publicMcpAuth: 'none-public-analysis';
+  noRestaurantWritesCertified: 'certified-in-repo';
   draftOnlyCertified: 'certified-in-repo';
 };
 
@@ -20,8 +20,8 @@ const HONEST_STATUS: HonestInstallStatus = {
   liveProviderInstall: 'unverified',
   credentials: 'none-claimed',
   oauthForRestaurantTenant: 'not-claimed',
-  publicMcpAuth: 'none-public-read-only',
-  readOnlyCertified: 'certified-in-repo',
+  publicMcpAuth: 'none-public-analysis',
+  noRestaurantWritesCertified: 'certified-in-repo',
   draftOnlyCertified: 'certified-in-repo',
 };
 
@@ -31,7 +31,7 @@ export const DURABLE_SHELL_CLAIMS = [
   'Marketplace publication: not submitted.',
   'Credentials: none claimed.',
   'Consumer Gemini custom-MCP install: not claimed.',
-  'READ-ONLY and DRAFT-ONLY: certified in repo.',
+  'NO-RESTAURANT-WRITES and DRAFT-ONLY: certified in repo.',
 ] as const;
 
 function sharedShell(provider: LlmShellProvider, label: string, install: {
@@ -42,7 +42,7 @@ function sharedShell(provider: LlmShellProvider, label: string, install: {
   nativeConfig: Record<string, unknown>;
 }) {
   const pack = getNever86SkillPack();
-  const certification = certifyReadOnlyThenDraftOnly();
+  const certification = certifyNoRestaurantWritesThenDraftOnly();
   return {
     provider,
     label,
@@ -71,7 +71,7 @@ export function getChatgptShell() {
     steps: [
       'Open ChatGPT settings or workspace settings → Apps. Enable Developer Mode if the workspace requires it.',
       'Create a custom app named Never86’d Operator Intelligence.',
-      'Enter https://www.never86.ai/api/mcp, scan the tools, and test the public read-only connector.',
+      'Enter https://www.never86.ai/api/mcp, scan the tools, and test the public analysis connector.',
     ],
     nativeConfig: {
       name: "Never86'd Operator Intelligence",
@@ -110,12 +110,12 @@ export function getPerplexityShell() {
     steps: [
       'Open Perplexity → Account settings → Connectors.',
       'Choose Custom connector → Remote and name it Never86’d Operator Intelligence.',
-      'Enter https://www.never86.ai/api/mcp. Use no application credentials for the public read-only connector.',
+      'Enter https://www.never86.ai/api/mcp. Use no application credentials for the public analysis connector.',
     ],
     nativeConfig: {
       connectorName: "Never86'd Operator Intelligence",
       endpoint: MCP_PUBLIC_ENDPOINT,
-      authentication: 'none-public-read-only',
+      authentication: 'none-public-analysis',
     },
   });
 }
@@ -179,7 +179,7 @@ export function isLlmShellProvider(value: string): value is LlmShellProvider {
 
 export function getInstallMatrix() {
   const pack = getNever86SkillPack();
-  const certification = certifyReadOnlyThenDraftOnly();
+  const certification = certifyNoRestaurantWritesThenDraftOnly();
   return {
     skillPack: {
       id: pack.id,
@@ -209,7 +209,7 @@ export function getInstallMatrix() {
       'Documented connector/API paths do not prove that the Never86’d connector has been tested in every account or plan.',
       'No ChatGPT Plugin Directory, Claude marketplace, Grok featured-catalog, or consumer Gemini connector publication is claimed.',
       'No provider secrets, operator OAuth clients, or unverified credentials are included in the public MCP.',
-      'READ-ONLY and DRAFT-ONLY are certified in repo. Live external writes: none.',
+      'NO-RESTAURANT-WRITES and DRAFT-ONLY are certified in repo. Usage metadata may be recorded; restaurant records are not changed.',
     ],
   };
 }
